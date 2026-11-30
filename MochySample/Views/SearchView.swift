@@ -7,6 +7,7 @@ struct SearchView: View {
     @State private var results: [Track] = []
     @State private var isSearching = false
     @State private var errorMessage: String?
+    @State private var selectedSourceID = ServiceRegistry.default.id
 
     var body: some View {
         NavigationStack {
@@ -23,7 +24,7 @@ struct SearchView: View {
                     ContentUnavailableView(
                         "Tìm bài hát",
                         systemImage: "music.note.list",
-                        description: Text("Nhập tên bài hoặc ca sĩ rồi nhấn Tìm.\nNguồn mẫu: Deezer (nghe thử 30 giây).")
+                        description: Text("Nhập tên bài hoặc ca sĩ rồi nhấn Tìm.\nAudius: phát full bài. Deezer: nghe thử 30 giây.")
                     )
                 } else {
                     List(Array(results.enumerated()), id: \.element.id) { index, track in
@@ -40,6 +41,21 @@ struct SearchView: View {
             .navigationTitle("Nu Sample")
             .searchable(text: $query, prompt: "Tên bài, ca sĩ...")
             .onSubmit(of: .search) { runSearch() }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Picker("Nguồn nhạc", selection: $selectedSourceID) {
+                        ForEach(ServiceRegistry.all, id: \.id) { service in
+                            Text(service.displayName).tag(service.id)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .onChange(of: selectedSourceID) { _, _ in
+                        if !query.trimmingCharacters(in: .whitespaces).isEmpty {
+                            runSearch()
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -50,7 +66,7 @@ struct SearchView: View {
         errorMessage = nil
         Task {
             do {
-                results = try await ServiceRegistry.default.search(query: keyword)
+                results = try await ServiceRegistry.service(id: selectedSourceID).search(query: keyword)
             } catch {
                 errorMessage = error.localizedDescription
                 results = []
