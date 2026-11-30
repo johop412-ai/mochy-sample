@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Phát nhạc khi khóa màn hình / chạy nền.
+	     Project đang bật GENERATE_INFOPLIST_FILE nên Xcode sẽ gộp
+	     các khóa trong file này vào Info.plist cuối cùng. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
+</dict>
+</plist>
