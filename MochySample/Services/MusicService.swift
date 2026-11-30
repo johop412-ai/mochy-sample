@@ -24,13 +24,18 @@ protocol MusicService {
 /// Nơi đăng ký tất cả nguồn nhạc đang có trong app.
 enum ServiceRegistry {
     static let all: [any MusicService] = [
-        DeezerService(),
+        AudiusService(),   // phát full bài, miễn phí — nguồn mặc định
+        DeezerService(),   // chỉ nghe thử 30 giây (giới hạn API công khai)
         // Thêm nguồn mới ở đây, ví dụ:
         // SoundCloudService(),
         // SpotifyService(),
     ]
 
     static var `default`: any MusicService { all[0] }
+
+    static func service(id: String) -> any MusicService {
+        all.first { $0.id == id } ?? all[0]
+    }
 }
 
 enum MusicServiceError: LocalizedError {
