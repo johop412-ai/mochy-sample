@@ -26,6 +26,7 @@ enum ServiceRegistry {
     static let all: [any MusicService] = [
         AudiusService(),   // phát full bài, miễn phí — nguồn mặc định
         JamendoService(),  // phát full bài + nghe khi tắt màn hình; cần Client ID miễn phí của người dùng
+        YouTubeService(),  // đúng bài thịnh hành, full bài qua video nhúng; phải bật màn hình; cần API key miễn phí của người dùng
         DeezerService(),   // chỉ nghe thử 30 giây (giới hạn API công khai)
         // Thêm nguồn mới ở đây, ví dụ:
         // SoundCloudService(),
