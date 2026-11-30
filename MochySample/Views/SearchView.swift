@@ -7,7 +7,8 @@ struct SearchView: View {
     @State private var results: [Track] = []
     @State private var isSearching = false
     @State private var errorMessage: String?
-    @State private var selectedSourceID = ServiceRegistry.default.id
+    // Dùng chung với tab Nguồn nhạc qua AppStorage
+    @AppStorage("selectedSourceID") private var selectedSourceID = "audius"
 
     var body: some View {
         NavigationStack {
@@ -38,7 +39,7 @@ struct SearchView: View {
                     .listStyle(.plain)
                 }
             }
-            .navigationTitle("Nu Sample")
+            .navigationTitle("Tìm kiếm")
             .searchable(text: $query, prompt: "Tên bài, ca sĩ...")
             .onSubmit(of: .search) { runSearch() }
             .toolbar {
