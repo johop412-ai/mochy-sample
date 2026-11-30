@@ -113,6 +113,7 @@ final class PlayerViewModel: ObservableObject {
                 player.play()
                 isPlaying = true
                 updateNowPlayingInfo()
+                Self.recordHistory(track)
                 loadLyrics(for: track)
             } catch {
                 isPlaying = false
@@ -120,7 +121,28 @@ final class PlayerViewModel: ObservableObject {
         }
     }
 
+    /// Ghi bài vừa phát vào lịch sử nghe (UserDefaults, tối đa 60 bài, mới nhất lên đầu).
+    /// LibraryStore đọc cùng kho này để hiện ở tab Thư viện.
+    private static func recordHistory(_ track: Track) {
+        let key = "library.history"
+        let defaults = UserDefaults.standard
+        var list: [Track] = []
+        if let data = defaults.data(forKey: key),
+           let decoded = try? JSONDecoder().decode([Track].self, from: data) {
+            list = decoded
+        }
+        list.removeAll { $0.id == track.id && $0.sourceID == track.sourceID }
+        list.insert(track, at: 0)
+        list = Array(list.prefix(60))
+        if let data = try? JSONEncoder().encode(list) {
+            defaults.set(data, forKey: key)
+        }
+    }
+
     private func loadLyrics(for track: Track) {
+        // Tôn trọng công tắc "Hiện lời bài hát" ở tab Cài đặt
+        let lyricsEnabled = UserDefaults.standard.object(forKey: "lyricsEnabled") as? Bool ?? true
+        guard lyricsEnabled else { return }
         isLoadingLyrics = true
         Task {
             let lines = await LyricsService.syncedLyrics(trackTitle: track.title, artist: track.artist)
