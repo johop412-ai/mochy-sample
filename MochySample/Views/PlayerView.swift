@@ -42,6 +42,7 @@ struct MiniPlayerView: View {
 /// Trình phát toàn màn hình: ảnh bìa, thanh tua, nút điều khiển và lời bài hát.
 struct PlayerView: View {
     @EnvironmentObject private var player: PlayerViewModel
+    @EnvironmentObject private var library: LibraryStore
     @Environment(\.dismiss) private var dismiss
     @State private var isSeeking = false
     @State private var seekValue: TimeInterval = 0
@@ -103,6 +104,29 @@ struct PlayerView: View {
                             }
                             Button { player.next() } label: {
                                 Image(systemName: "forward.fill").font(.title2)
+                            }
+                        }
+
+                        // Yêu thích + Tải xuống (lưu vào Thư viện trên máy)
+                        HStack(spacing: 34) {
+                            Button {
+                                library.toggleFavorite(track)
+                            } label: {
+                                Image(systemName: library.isFavorite(track) ? "heart.fill" : "heart")
+                                    .font(.title3)
+                                    .foregroundStyle(library.isFavorite(track) ? Color.pink : .primary)
+                            }
+                            if library.isDownloading(track) {
+                                ProgressView()
+                            } else {
+                                Button {
+                                    Task { await library.download(track) }
+                                } label: {
+                                    Image(systemName: library.isDownloaded(track) ? "arrow.down.circle.fill" : "arrow.down.circle")
+                                        .font(.title3)
+                                        .foregroundStyle(library.isDownloaded(track) ? Color.pink : .primary)
+                                }
+                                .disabled(track.streamURL == nil || library.isDownloaded(track))
                             }
                         }
 
