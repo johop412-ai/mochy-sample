@@ -1,21 +1,83 @@
 import SwiftUI
 
-/// Màn hình gốc: trên là tìm kiếm, dưới là thanh phát nhạc thu nhỏ.
-/// Chạm vào thanh thu nhỏ sẽ mở trình phát toàn màn hình.
+/// Màn hình gốc kiểu Mochy: 4 tab (Trang chủ, Hàng đợi, Nguồn nhạc, Tìm kiếm)
+/// với thanh tab nổi hình viên thuốc ở đáy; mini player nằm ngay trên thanh tab.
+/// Chạm vào mini player sẽ mở trình phát toàn màn hình.
 struct ContentView: View {
     @EnvironmentObject private var player: PlayerViewModel
+    @State private var selectedTab = 0
     @State private var showFullPlayer = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            SearchView()
-            if player.currentTrack != nil {
-                MiniPlayerView()
-                    .onTapGesture { showFullPlayer = true }
+        ZStack(alignment: .bottom) {
+            TabView(selection: $selectedTab) {
+                HomeView()
+                    .tag(0)
+                    .toolbar(.hidden, for: .tabBar)
+                QueueView()
+                    .tag(1)
+                    .toolbar(.hidden, for: .tabBar)
+                SourceSettingsView()
+                    .tag(2)
+                    .toolbar(.hidden, for: .tabBar)
+                SearchView()
+                    .tag(3)
+                    .toolbar(.hidden, for: .tabBar)
             }
+
+            VStack(spacing: 10) {
+                if player.currentTrack != nil {
+                    MiniPlayerView()
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
+                        .padding(.horizontal, 14)
+                        .onTapGesture { showFullPlayer = true }
+                }
+                FloatingTabBar(selectedTab: $selectedTab)
+                    .padding(.horizontal, 16)
+            }
+            .padding(.bottom, 10)
         }
+        .preferredColorScheme(.dark)
         .sheet(isPresented: $showFullPlayer) {
             PlayerView()
         }
+    }
+}
+
+/// Thanh tab nổi: nền xám đậm hình viên thuốc, icon đang chọn màu đỏ hồng
+/// giống giao diện Mochy trong ảnh mẫu.
+private struct FloatingTabBar: View {
+    @Binding var selectedTab: Int
+
+    private let tabs: [(icon: String, label: String)] = [
+        ("house.fill", "Trang chủ"),
+        ("music.note", "Hàng đợi"),
+        ("slider.horizontal.3", "Nguồn nhạc"),
+        ("magnifyingglass", "Tìm kiếm"),
+    ]
+
+    var body: some View {
+        HStack {
+            ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
+                Button {
+                    selectedTab = index
+                } label: {
+                    Image(systemName: tab.icon)
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(selectedTab == index
+                                         ? Color(red: 0.98, green: 0.22, blue: 0.33)
+                                         : Color.white.opacity(0.85))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(tab.label)
+            }
+        }
+        .background(Color(white: 0.13), in: Capsule())
+        .overlay(Capsule().stroke(Color.white.opacity(0.08), lineWidth: 1))
+        .shadow(color: .black.opacity(0.45), radius: 14, y: 6)
     }
 }
