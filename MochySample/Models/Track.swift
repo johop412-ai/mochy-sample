@@ -11,5 +11,6 @@ struct Track: Identifiable, Equatable, Codable {
     let album: String?
     let duration: TimeInterval
     let artworkURL: URL?
+    var artworkLargeURL: URL? = nil  // ảnh bìa cỡ lớn (1000x1000) cho thẻ hero ở Trang chủ
     let streamURL: URL?       // link phát trực tiếp (Deezer: preview 30 giây)
 }
