@@ -1,4 +1,6 @@
-# Mochy Sample — khung app nghe nhạc tổng hợp (iOS / Swift)
+# Nu Sample — khung app nghe nhạc tổng hợp (iOS / Swift)
+
+Tên hiển thị của app: **Nu Sample** (tên project/thư mục trong Xcode vẫn là MochySample — đó chỉ là tên nội bộ, không hiện lên máy người dùng).
 
 Project mẫu tối thiểu để học cách một app như Mochy hoạt động: **tìm nhạc từ một nguồn, phát nhạc (kể cả khi khóa màn hình), hiện lời chạy theo nhạc**. Kiến trúc tách lớp rõ ràng để bạn cắm thêm nguồn nhạc khác vào mà không phải sửa lõi.
 
