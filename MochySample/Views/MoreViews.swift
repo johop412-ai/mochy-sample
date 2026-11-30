@@ -135,6 +135,8 @@ struct TrackListView: View {
     var onRemove: ((Track) -> Void)? = nil
 
     @EnvironmentObject private var player: PlayerViewModel
+    @State private var showYouTubePlayer = false
+    @State private var youtubeIndex = 0
 
     var body: some View {
         Group {
@@ -144,7 +146,12 @@ struct TrackListView: View {
             } else {
                 List(Array(tracks.enumerated()), id: \.offset) { index, track in
                     Button {
-                        player.play(tracks: tracks.map(transform), startingAt: index)
+                        if track.sourceID == "youtube" {
+                            youtubeIndex = index
+                            showYouTubePlayer = true
+                        } else {
+                            player.play(tracks: tracks.map(transform), startingAt: index)
+                        }
                     } label: {
                         HStack(spacing: 12) {
                             AsyncImage(url: track.artworkURL) { image in
@@ -185,6 +192,9 @@ struct TrackListView: View {
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showYouTubePlayer) {
+            YouTubePlayerView(tracks: tracks, currentIndex: youtubeIndex)
+        }
     }
 }
 
@@ -291,11 +301,13 @@ struct SettingsView: View {
     @AppStorage("appearanceMode") private var appearanceMode = "dark"
     @AppStorage("lyricsEnabled") private var lyricsEnabled = true
     @AppStorage("jamendoClientID") private var jamendoClientID = ""
+    @AppStorage("youtubeAPIKey") private var youtubeAPIKey = ""
 
     private func note(for serviceID: String) -> String {
         switch serviceID {
         case "audius": return "Phát FULL bài, miễn phí, không cần tài khoản"
         case "jamendo": return "Phát FULL bài + nghe khi tắt màn hình; cần Client ID miễn phí (mục Jamendo bên dưới)"
+        case "youtube": return "Đúng bài thịnh hành, FULL bài qua video; phải bật màn hình; cần API key miễn phí (mục YouTube bên dưới)"
         case "deezer": return "Chỉ nghe thử 30 giây mỗi bài (giới hạn của Deezer)"
         default: return ""
         }
@@ -370,6 +382,16 @@ struct SettingsView: View {
                     Text("Jamendo").foregroundStyle(.pink).font(.headline)
                 } footer: {
                     Text("Lấy Client ID miễn phí: vào devportal.jamendo.com, đăng ký tài khoản, tạo 1 app rồi copy Client ID dán vào đây. Chỉ cần làm 1 lần.")
+                }
+
+                Section {
+                    TextField("API key", text: $youtubeAPIKey)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                } header: {
+                    Text("YouTube").foregroundStyle(.pink).font(.headline)
+                } footer: {
+                    Text("Lấy API key miễn phí: vào console.cloud.google.com, tạo project, bật \"YouTube Data API v3\", tạo API key rồi dán vào đây. Chỉ cần làm 1 lần. Key chỉ lưu trên máy này.")
                 }
 
                 Section {
