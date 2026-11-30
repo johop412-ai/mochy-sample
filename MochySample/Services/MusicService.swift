@@ -25,6 +25,7 @@ protocol MusicService {
 enum ServiceRegistry {
     static let all: [any MusicService] = [
         AudiusService(),   // phát full bài, miễn phí — nguồn mặc định
+        JamendoService(),  // phát full bài + nghe khi tắt màn hình; cần Client ID miễn phí của người dùng
         DeezerService(),   // chỉ nghe thử 30 giây (giới hạn API công khai)
         // Thêm nguồn mới ở đây, ví dụ:
         // SoundCloudService(),
@@ -41,11 +42,13 @@ enum ServiceRegistry {
 enum MusicServiceError: LocalizedError {
     case badResponse
     case noStreamURL
+    case needsSetup(message: String)
 
     var errorDescription: String? {
         switch self {
         case .badResponse: return "Máy chủ nguồn nhạc trả về dữ liệu không hợp lệ."
         case .noStreamURL: return "Không lấy được link phát cho bài này."
+        case .needsSetup(let message): return message
         }
     }
 }
