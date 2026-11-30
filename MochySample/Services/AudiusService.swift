@@ -39,8 +39,12 @@ struct AudiusService: MusicService {
                 album: nil,
                 duration: TimeInterval(item.duration),
                 artworkURL: item.artwork?.large.flatMap(URL.init(string:)),
-                // Link stream full bài; AVPlayer tự đi theo redirect của Audius.
-                streamURL: streamEndpoint(trackID: item.id)
+                // Ưu tiên link stream TRỰC TIẾP tới máy chứa nhạc mà API trả kèm
+                // (đã ký sẵn, phát full bài). Endpoint /stream qua cổng chung
+                // api.audius.co từng khiến AVPlayer chỉ phát ~30 giây đầu,
+                // nên chỉ dùng nó làm phương án dự phòng.
+                streamURL: item.stream?.url.flatMap(URL.init(string:))
+                    ?? streamEndpoint(trackID: item.id)
             )
         }
     }
@@ -69,10 +73,15 @@ private struct AudiusTrackDTO: Decodable {
     let user: UserDTO
     let artwork: ArtworkDTO?
     let isStreamable: Bool?
+    let stream: StreamDTO?
 
     enum CodingKeys: String, CodingKey {
-        case id, title, duration, user, artwork
+        case id, title, duration, user, artwork, stream
         case isStreamable = "is_streamable"
+    }
+
+    struct StreamDTO: Decodable {
+        let url: String?
     }
 
     struct UserDTO: Decodable {
