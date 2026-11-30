@@ -290,10 +290,12 @@ struct SettingsView: View {
     @AppStorage("selectedSourceID") private var selectedSourceID = "audius"
     @AppStorage("appearanceMode") private var appearanceMode = "dark"
     @AppStorage("lyricsEnabled") private var lyricsEnabled = true
+    @AppStorage("jamendoClientID") private var jamendoClientID = ""
 
     private func note(for serviceID: String) -> String {
         switch serviceID {
         case "audius": return "Phát FULL bài, miễn phí, không cần tài khoản"
+        case "jamendo": return "Phát FULL bài + nghe khi tắt màn hình; cần Client ID miễn phí (mục Jamendo bên dưới)"
         case "deezer": return "Chỉ nghe thử 30 giây mỗi bài (giới hạn của Deezer)"
         default: return ""
         }
@@ -358,6 +360,16 @@ struct SettingsView: View {
                     Text("Nguồn nhạc").foregroundStyle(.pink).font(.headline)
                 } footer: {
                     Text("Áp dụng cho tìm kiếm. Trang chủ luôn dùng Audius (full bài).")
+                }
+
+                Section {
+                    TextField("Client ID", text: $jamendoClientID)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                } header: {
+                    Text("Jamendo").foregroundStyle(.pink).font(.headline)
+                } footer: {
+                    Text("Lấy Client ID miễn phí: vào devportal.jamendo.com, đăng ký tài khoản, tạo 1 app rồi copy Client ID dán vào đây. Chỉ cần làm 1 lần.")
                 }
 
                 Section {
