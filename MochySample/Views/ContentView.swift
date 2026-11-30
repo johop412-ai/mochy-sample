@@ -1,12 +1,21 @@
 import SwiftUI
 
-/// Màn hình gốc kiểu Mochy: 4 tab (Trang chủ, Hàng đợi, Nguồn nhạc, Tìm kiếm)
+/// Màn hình gốc kiểu Mochy: 4 tab (Trang chủ, Thư viện, Cài đặt, Tìm kiếm)
 /// với thanh tab nổi hình viên thuốc ở đáy; mini player nằm ngay trên thanh tab.
 /// Chạm vào mini player sẽ mở trình phát toàn màn hình.
 struct ContentView: View {
     @EnvironmentObject private var player: PlayerViewModel
+    @AppStorage("appearanceMode") private var appearanceMode = "dark"
     @State private var selectedTab = 0
     @State private var showFullPlayer = false
+
+    private var colorScheme: ColorScheme? {
+        switch appearanceMode {
+        case "light": return .light
+        case "dark": return .dark
+        default: return nil // Tự động theo hệ thống
+        }
+    }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -14,10 +23,10 @@ struct ContentView: View {
                 HomeView()
                     .tag(0)
                     .toolbar(.hidden, for: .tabBar)
-                QueueView()
+                LibraryView()
                     .tag(1)
                     .toolbar(.hidden, for: .tabBar)
-                SourceSettingsView()
+                SettingsView()
                     .tag(2)
                     .toolbar(.hidden, for: .tabBar)
                 SearchView()
@@ -38,7 +47,7 @@ struct ContentView: View {
             }
             .padding(.bottom, 10)
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(colorScheme)
         .sheet(isPresented: $showFullPlayer) {
             PlayerView()
         }
@@ -52,8 +61,8 @@ private struct FloatingTabBar: View {
 
     private let tabs: [(icon: String, label: String)] = [
         ("house.fill", "Trang chủ"),
-        ("music.note", "Hàng đợi"),
-        ("slider.horizontal.3", "Nguồn nhạc"),
+        ("music.note", "Thư viện"),
+        ("slider.horizontal.3", "Cài đặt"),
         ("magnifyingglass", "Tìm kiếm"),
     ]
 
@@ -63,14 +72,21 @@ private struct FloatingTabBar: View {
                 Button {
                     selectedTab = index
                 } label: {
-                    Image(systemName: tab.icon)
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(selectedTab == index
-                                         ? Color(red: 0.98, green: 0.22, blue: 0.33)
-                                         : Color.white.opacity(0.85))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 13)
-                        .contentShape(Rectangle())
+                    ZStack {
+                        if selectedTab == index {
+                            Capsule()
+                                .fill(Color.black.opacity(0.55))
+                                .frame(width: 70, height: 44)
+                        }
+                        Image(systemName: tab.icon)
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundStyle(selectedTab == index
+                                             ? Color(red: 0.98, green: 0.22, blue: 0.33)
+                                             : Color.white.opacity(0.85))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(tab.label)
