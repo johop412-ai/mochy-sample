@@ -37,7 +37,7 @@ struct SearchView: View {
                     .listStyle(.plain)
                 }
             }
-            .navigationTitle("Mochy Sample")
+            .navigationTitle("Nu Sample")
             .searchable(text: $query, prompt: "Tên bài, ca sĩ...")
             .onSubmit(of: .search) { runSearch() }
         }
