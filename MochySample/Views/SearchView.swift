@@ -12,6 +12,10 @@ struct SearchView: View {
     @State private var isSearching = false
     @State private var errorMessage: String?
     @State private var recents: [String] = []
+    // Phát video YouTube (bài nguồn YouTube không đi qua AVPlayer)
+    @State private var showYouTubePlayer = false
+    @State private var youtubeTracks: [Track] = []
+    @State private var youtubeIndex = 0
 
     var body: some View {
         NavigationStack {
@@ -24,6 +28,9 @@ struct SearchView: View {
             .padding(.top, 10)
             .background(Color.black)
             .onAppear { recents = Self.loadRecents() }
+            .sheet(isPresented: $showYouTubePlayer) {
+                YouTubePlayerView(tracks: youtubeTracks, currentIndex: youtubeIndex)
+            }
         }
     }
 
@@ -105,7 +112,13 @@ struct SearchView: View {
         } else if !results.isEmpty {
             List(Array(results.enumerated()), id: \.element.id) { index, track in
                 Button {
-                    player.play(tracks: results, startingAt: index)
+                    if track.sourceID == "youtube" {
+                        youtubeTracks = results
+                        youtubeIndex = index
+                        showYouTubePlayer = true
+                    } else {
+                        player.play(tracks: results, startingAt: index)
+                    }
                 } label: {
                     TrackRow(track: track, isCurrent: player.currentTrack?.id == track.id)
                 }
