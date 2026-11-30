@@ -25,7 +25,11 @@ Repo này đã kèm sẵn workflow `.github/workflows/build-ipa.yml`:
 3. Chọn máy ảo hoặc iPhone thật rồi nhấn **Run** (⌘R).
 4. Trong app: gõ tên bài hát/ca sĩ → nhấn Tìm → chạm vào một bài để phát. Chạm vào thanh phát nhạc ở dưới để mở trình phát đầy đủ kèm lời bài hát.
 
-## Nguồn nhạc mẫu: Deezer
+## Nguồn nhạc chính: Audius (full bài)
+
+`Services/AudiusService.swift` dùng API công khai của Audius (`https://api.audius.co/v1`), không cần API key hay đăng nhập, phát **full bài** qua endpoint stream chính thức. Trong app, bấm nút chọn nguồn ở góc phải màn hình tìm kiếm để chuyển giữa **Audius** (mặc định) và Deezer. Kho Audius mạnh về indie/EDM/quốc tế, ít nhạc Việt thịnh hành. Code tự lọc bỏ các bài bị khóa stream (`is_streamable = false`).
+
+## Nguồn nhạc phụ: Deezer (nghe thử 30 giây)
 
 `Services/DeezerService.swift` dùng API công khai của Deezer (`https://api.deezer.com/search`), không cần đăng nhập. Giới hạn cần biết rõ: link `preview` của Deezer **chỉ dài 30 giây** — đó là bản nghe thử chính thức mà Deezer cho dùng công khai. Muốn phát full bài, bạn phải đi qua luồng đăng nhập chính thức và gói trả phí của từng nền tảng; không nên dùng các API nội bộ rò rỉ của bản web (vi phạm điều khoản, dễ bị khóa và rất hay gãy).
 
